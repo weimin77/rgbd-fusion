@@ -20,6 +20,12 @@ bash start.sh
 
 此命令复用 TMF8829-RV1106/Cluster 的距离和 XYZ 输出，忽略 DBSCAN 标签。板端会加载 RAM 固件。若无数据，先停止服务，运行 `ssh user@board.example '/workspace/tmf8829_demo --i2c /dev/i2c-3 --addr 0x41 --probe'` 检查芯片 ID，再检查终端日志。
 
+## 随仓库提供的标定结果
+
+启动时会自动加载 `data/model.json`。这份参数来自原设备的 12 组样本，适用于相同的相机、固定安装位置、水平镜像方式和 1280 × 720 分辨率。仓库不含原始样本，因此新克隆的工作台可能显示 0 组本地样本，已加载的参数仍可用于投影。更换设备或调整安装位置后请重新标定。
+
+Git 在 `data/` 中只跟踪 `model.json`。重新计算标定会更新本地文件，需提交并推送才会更新远端。切换设备时可单独备份该文件，保留本机连接配置。
+
 ## 实物标定
 
 1. 将相机和 TMF8829 刚性固定，保证两者视野重合。服务启动时两路均关闭。点击“开启”并允许摄像头权限，确认 RGB 和 dToF 都有画面。点击“关闭”停止两路采集并清除当前冻结帧，已保存的数据不受影响。切换摄像头时先关闭，再选择设备并重新开启。关闭工作台页面时会请求停止采集。如果浏览器异常退出或后台标签页被挂起，服务连续 8 秒收不到该页面的预览请求就会停止 dToF，返回后需重新开启。固定焦距、裁剪和分辨率，标定后保持不变。
@@ -52,7 +58,7 @@ bash start.sh
 
 ## 从 Git 仓库打包
 
-仓库只提供代码和配置模板。首次运行可直接用 `bash start.sh` 启动，再按上文完成标定。打包脚本需要已标定的 `data/model.json`（1280 × 720），运行 `python3 release/build.py` 生成源码包。打包工具使用 Python 3.11 或更高版本。
+首次运行可直接用 `bash start.sh` 启动。打包脚本需要已标定的 `data/model.json`（1280 × 720），运行 `python3 release/build.py` 生成源码包。打包工具使用 Python 3.11 或更高版本。
 
 构建 Windows 便携版时，将 `release/settings.example.cmd` 复制为 `release/settings.cmd` 并填写本地配置。在 release 目录下运行 `ssh -o UserKnownHostsFile=board_known_hosts user@board.example`，核对设备指纹后登记公钥，地址请按实际情况替换。准备一个仓库外的运行环境目录，其中放入以下文件。
 

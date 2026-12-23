@@ -1,6 +1,7 @@
 .venv/
 __pycache__/
-data/
+/data/*
+!/data/model.json
 *.log
 dist/
 release/settings.cmd
