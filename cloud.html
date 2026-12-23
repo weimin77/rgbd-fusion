@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>彩色点云 · RGB-D 工作台</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:#0a1118;color:#e4ebf1;font:14px/1.5 system-ui;display:flex;flex-direction:column}
+header,footer,.controls,label{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer{justify-content:space-between;background:#15212c;padding:14px 20px}
+header{border-bottom:1px solid #2a3946}footer{border-top:1px solid #2a3946;color:#afbecc;font-size:13px}
+strong{font-size:17px}b,output{color:#71e4ca}output{min-width:42px;font-variant-numeric:tabular-nums}
+button{background:#223445;color:inherit;border:1px solid #40566a;padding:6px 12px;border-radius:6px;font:inherit;cursor:pointer;min-width:34px}
+button:hover{border-color:#71e4ca}button:disabled{opacity:.5;cursor:default}
+input{width:clamp(86px,15vw,190px);accent-color:#71e4ca;cursor:pointer}
+main{position:relative;flex:1;min-height:0}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+canvas:active{cursor:grabbing}
+#empty{position:absolute;inset:0;margin:auto;text-align:center;height:fit-content;color:#acbdcb;pointer-events:none}
+#status{position:absolute;top:16px;left:20px;color:#c7d5e2;pointer-events:none;background:#101b26cc;border-radius:6px;padding:5px 9px;font-variant-numeric:tabular-nums}
+</style>
+<header>
+<strong><b>RGB-D</b>　彩色点云</strong>
+<div class="controls">
+<button id="minus" aria-label="减小点大小">−</button>
+<label>点大小 <input id="size" type="range" min="1" max="32" value="6" step="1"><output id="value" for="size">6 px</output></label>
+<button id="plus" aria-label="增大点大小">+</button>
+<button id="fit">重置视角</button>
+<button id="all">显示全部</button>
+<button id="pause" disabled>暂停</button>
+</div>
+</header>
+<main>
+<canvas id="view" aria-label="RGB 相机坐标系下的三维彩色点云"></canvas>
+<div id="status"></div>
+<div id="empty" role="status">等待工作台数据</div>
+</main>
+<footer><span>左键旋转　右键平移　滚轮缩放　双击重置</span><span id="info">RGB 相机坐标系 · mm</span></footer>
+<script src="/cloud.js"></script>
+</html>

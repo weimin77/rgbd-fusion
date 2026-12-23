@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RGB-D · 双传感器工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:4vh auto;padding:0 4%;max-width:1560px;background:#0d141b;color:#ebf0f3;font:15px/1.65 system-ui}
+header,section,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:23px}b,a,output{color:#6fe1cb}section{align-items:stretch;margin:20px 0}
+article,aside{background:#16212b;border:1px solid #2a3844;padding:16px;border-radius:14px;min-width:0}article{flex:1}#mapped{background:#000;image-rendering:pixelated;cursor:crosshair}
+canvas{display:block;width:100%;background:#080e13;margin:12px 0;border-radius:6px}#depth{touch-action:none;cursor:crosshair}
+button,select,input{padding:9px 14px;background:#253646;color:inherit;border:1px solid #415467;border-radius:7px;font:inherit}
+button:disabled,input:disabled{opacity:.55;cursor:default}button{cursor:pointer}button:hover{border-color:#6fe1cb}.primary{background:#65dfc4;color:#0b2427;font-weight:650}
+small,p{color:#acbdcb}input{width:96px}select{max-width:100%}output{display:block;margin:14px 0;overflow-wrap:anywhere}
+summary{cursor:pointer;color:#6fe1cb}summary:hover b{text-decoration:underline}
+details[open] summary{margin-bottom:14px}#count{margin-left:10px;color:#acbdcb}output{margin-bottom:0}
+@media(max-width:960px){section{display:block}article{margin-bottom:12px}}
+</style>
+<header><h1><b>RGB-D</b>　双传感器工作台</h1><span id="state">已关闭</span></header>
+<div class="bar"><select id="cams"><option value="">默认摄像头</option></select><button id="connect">开启</button><button id="freeze" class="primary">冻结双帧</button><button id="cloud" aria-haspopup="true">彩色点云 ↗</button><button id="save">导出当前帧</button></div>
+<section><article>01　RGB　<small id="rgbInfo"></small><canvas id="rgb" width="1280" height="720"></canvas>
+<label><input style="width:auto" type="checkbox" id="show"> 叠加深度图</label>　
+<br><small id="quality">尚未标定</small></article>
+<article>02　TMF8829　<small>I²C</small>　<b id="depthTitle">传感器深度 · 48 × 32</b><canvas id="depth" width="720" height="480"></canvas>
+<div style="height:10px;margin:0 16px;background:linear-gradient(90deg,#f52727,#f5f527,#27f527,#27f5f5,#2727f5);border-radius:6px"></div>
+<small style="display:flex;justify-content:space-between;margin:2px 0 10px"><span>0</span><span>250</span><span>500</span><span>750</span><span>1000</span><span>1500</span><span>2000</span><span>3000+</span></small>
+<small>毫米 · 黑色为无数据</small>　<b id="range"></b>
+</article>
+<article>03　RGB → ToF　<b>彩色映射 · 48 × 32</b>
+<canvas id="mapped" width="48" height="32" aria-label="按 ToF 分区显示的 RGB 颜色"></canvas>
+<small id="mapInfo">等待开启采集</small><br><small id="mapValue"></small>
+</article></section>
+<aside><details>
+<summary><b>联合标定</b><small id="count"></small></summary>
+<div class="bar"><label>方格行数 <input type="number" id="rows" value="7" min="4" max="100" required></label>
+<label>方格列数 <input type="number" id="cols" value="10" min="4" max="100" required></label>
+<label>单格边长 <input type="number" id="square" value="25" min="1" max="1000" step="any" required> mm</label>
+<small id="pattern"></small><a id="printBoard" target="_blank" rel="noopener">打印棋盘</a></div>
+<div class="bar" style="margin-top:12px">
+<button id="sample">加入样本</button><button id="undo">撤回上一张</button><button id="solve" class="primary">计算标定</button></div>
+<p>固定两台传感器，保持棋盘静止，冻结双帧。在 02 传感器深度图上拖框，只选棋盘内部的平面。加入后核对角点和板面，点击“恢复实时”继续。改变位置和倾角，至少采集 10 组。</p>
+<div id="review" hidden><b id="stats"></b>　<span style="color:#40e7bc">■ 平面内点</span>　<span style="color:#ff75c5">■ 剔除点</span>　<small>黄色标记为首个角点</small></div>
+</details>
+<output id="message" role="status">点击“开启”并允许摄像头权限，启动 RGB 和 dToF。</output></aside>
+<video hidden autoplay muted playsinline id="video"></video><script src="/app.js"></script></html>

@@ -1,0 +1,47 @@
+RGB-D 双传感器工作台  |  USB 摄像头 + Pico Max + TMF8829
+
+使用前
+  把 ZIP 完整解压到有写权限的新文件夹。请勿在压缩包内直接启动。
+  本包是上位机，配合已部署程序的 Pico Max 使用，无需重刷现有开发板。
+  板端需有可执行文件 /workspace/tmf8829_demo，以及 /dev/i2c-3 上的 TMF8829。
+  请把 user@board.example 替换为实际登录地址，I²C 地址为 0x41。不要同时运行两个采集程序。
+
+Windows 10/11 x64 便携版
+  1. 已包含 Python、NumPy、SciPy 和 OpenCV，无需安装 Python 或 WSL。
+     需要 Windows OpenSSH 客户端和 Edge 或 Chrome。若地址不同，
+     用记事本修改 settings.cmd 里的 BOARD。端口冲突时可修改 PORT。
+  2. settings.cmd 已设置 RGBD_SSH_PASSWORD，默认自动使用密码登录。
+     此文件含明文密码，请只将压缩包和解压文件交给有权限的同事。
+     修改密码后请保存并重启程序。将该行改成 set "RGBD_SSH_PASSWORD="
+     可改用本机 OpenSSH 的密钥或 ssh-agent 登录。
+     board_known_hosts 已包含当前开发板的主机公钥。若换板或地址改变，
+     请在解压目录打开终端，核对设备指纹后用以下命令登记新公钥。
+     ssh -o UserKnownHostsFile=board_known_hosts user@board.example
+     请替换为实际地址。若提示主机公钥变化，请先向管理员确认设备身份。
+  3. 双击 Check.cmd 检查运行环境、SSH 登录和板端程序。
+     检查不启动采集。若提示找不到 ssh，请启用 Windows OpenSSH 客户端。
+     若提示缺少 MSVCP140.dll，请安装微软 Visual C++ x64 运行库。
+  4. 双击 Start.cmd，保持终端窗口开启。若浏览器没有自动打开，
+     在 Edge 或 Chrome 访问 http://localhost:8869 或终端显示的地址。
+
+WSL / Linux 源码版
+  安装 Python 3.11–3.13、venv 和 OpenSSH 客户端。在解压目录执行
+  bash start.sh --host user@board.example
+  首次启动需要联网下载依赖。使用其他地址可执行
+  bash start.sh --host user@board.example --port 8869
+  请在运行服务的系统中配置 SSH，检查命令为
+  ssh -o BatchMode=yes user@board.example "test -x /workspace/tmf8829_demo && test -e /dev/i2c-3 && echo OK"
+  浏览器打开 http://localhost:8869
+
+采集和保存
+  选择摄像头，点击“开启”并允许浏览器访问摄像头。三幅图依次为 RGB、
+  传感器深度、RGB 映射到 ToF。彩色点云窗口需要允许本机页面弹窗。
+  点击“冻结双帧”后可导出当前帧，文件保存在 data 下的时间戳目录。
+  用完点击“关闭”，再在终端按 Ctrl+C 停止服务。
+
+标定
+  附带原设备 1280 × 720 的 data/model.json，原标定样本未随包提供。
+  使用同一套固定设备和相同分辨率可直接使用。若更换摄像头或安装位置，
+  即使分辨率相同也需重新标定。先停止服务，将 data 改名备份，再启动。
+  展开联合标定，按实际棋盘填写参数，在第 02 幅图中框选。详见 README.md。
+  升级时请解压到新目录，避免覆盖已有的 data/model.json。
